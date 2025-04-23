@@ -1,0 +1,102 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Admin {
+  id        Int      @id @default(autoincrement())
+  fullName  String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model Parent {
+  id          String    @id @default(uuid()) 
+  fullName    String
+  email       String    @unique
+  phone       String
+  occupation  String
+  students    Student[]
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Student {
+  id            String   @id @default(uuid())
+  rollNumber    String   @unique
+  fullName      String
+  section       String
+  classId       String
+  class         Class    @relation(fields: [classId], references: [id])
+  dateOfBirth   DateTime
+  academicYear  String
+  parentId      String
+  parent        Parent   @relation(fields: [parentId], references: [id])
+  marks         Mark[]
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+
+model Teacher {
+  id            String    @id @default(uuid())
+  teacherId     String    @unique
+  fullName      String
+  department    String
+  designation   String
+  qualification String
+  classes       String[]
+  subjects      Subject[]
+  dateOfJoining DateTime
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Class {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  section   String
+  strength   Int @default(0)
+  students  Student[]
+  subjects  Subject[]
+  marks     Mark[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Subject {
+  id        String   @id @default(uuid())
+  name      String
+  code      String   @unique
+  classId   String
+  class     Class    @relation(fields: [classId], references: [id])
+  teacherId String?
+  teacher   Teacher? @relation(fields: [teacherId], references: [id])
+  Mark      Mark[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Mark {
+  id         String   @id @default(uuid())
+  studentId  String
+  subjectId  String
+  examType   String
+  marks      Int
+  grade      String
+  percentage Float
+  student    Student  @relation(fields: [studentId], references: [id])
+  subject    Subject  @relation(fields: [subjectId], references: [id])
+  classId    String?
+  class      Class?   @relation(fields: [classId], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+

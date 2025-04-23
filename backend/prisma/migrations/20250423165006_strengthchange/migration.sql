@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Class" ADD COLUMN     "Strength" INTEGER NOT NULL DEFAULT 0;
